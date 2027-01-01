@@ -1,0 +1,12 @@
+{
+  "name": "plopp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small clay game: fall down a well, spit bits of yourself, stay ahead of the rolling pin.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory game",
+    "test": "node --test tests/"
+  }
+}
