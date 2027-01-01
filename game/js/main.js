@@ -99,6 +99,7 @@ const copy = (text) => {
 let noteTimer = 0;
 $('credits').addEventListener('click', (e) => {
   const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (e.defaultPrevented) return a.blur();       // GameHunt opens links in its games itself
   e.preventDefault();
   let tab = null; try { tab = window.open(a.href, '_blank'); } catch { /* blocked */ }
   if (tab) tab.opener = null;
