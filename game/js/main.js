@@ -72,6 +72,7 @@ const finish = () => {
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'spit', ArrowUp: 'spit', KeyW: 'spit', ArrowDown: 'spit', KeyS: 'spit' };
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Enter' && e.target.closest?.('.credits a')) return;      // Enter follows a link
   if (e.code === 'KeyM' && !e.repeat) { sound.toggle(); icons(); return; }
   if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) { setPause(!paused); return; }
   const k = KEYS[e.code];
@@ -88,6 +89,25 @@ $('mute').addEventListener('click', (e) => { sound.toggle(); sound.unlock(); ico
 addEventListener('blur', () => { held.left = held.right = held.spit = false; setPause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 addEventListener('contextmenu', (e) => e.preventDefault());
+
+// The credits open in a new tab. Where a site shows the game in a frame that may not open one, the address is copied instead.
+const copy = (text) => {
+  const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* not allowed either */ }
+  t.remove(); return ok;
+};
+let noteTimer = 0;
+$('credits').addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  let tab = null; try { tab = window.open(a.href, '_blank'); } catch { /* blocked */ }
+  if (tab) tab.opener = null;
+  else {
+    const n = $('copied'); n.textContent = copy(a.href) ? 'link copied' : a.href.replace('https://', ''); n.classList.add('show');
+    clearTimeout(noteTimer); noteTimer = setTimeout(() => { n.classList.remove('show'); n.textContent = ''; }, 1800);
+  }
+  a.blur();
+});
 
 // Thumbs: a finger may slide from one button to the next without letting go.
 const fingers = new Map();
